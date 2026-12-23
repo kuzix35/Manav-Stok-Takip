@@ -1,0 +1,13 @@
+TEZGÂH | Manav stok takip projesi
+
+1. ZIP dosyasına sağ tıklayıp Tümünü ayıkla seçeneğini kullanın.
+2. Tezgah klasöründeki index.html dosyasını Chrome veya Edge ile açın.
+3. Proje sunumu için Proje_Raporu.html dosyasını açın. Adınızı ve sınıfınızı yazıp Ctrl+P ile çıktınızı alın. Bu alanlar sayfa kapanınca sıfırlanır.
+4. Kaynak kodu düzenlemek için Tezgah klasörünü bir kod editöründe açın.
+
+Tüm dosyaları aynı klasörde tutun. Kurulum veya internet bağlantısı gerekmez.
+Tarayıcı yerel dosyalarda depolamayı kısıtlarsa Python 3 kurulu bilgisayarda bu klasörde terminal açıp aşağıdaki komutu çalıştırın.
+python -m http.server 8080 --bind 127.0.0.1
+Tarayıcıda http://127.0.0.1:8080/ adresini açın. Sunucuyu Ctrl+C ile durdurun.
+
+Bu paket uygulamanın kaynaklarını ve örnek kataloğu içerir. Canlı sitedeki kişisel kayıtlarınızı içermez. Tarayıcı, açılış adresi veya dosya yolu değişirse farklı kayıtlar görebilirsiniz. Gerçek işletme verileri yerine sunum için örnek veriler kullanın.
