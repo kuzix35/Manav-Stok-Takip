@@ -136,7 +136,7 @@ function snapshot(){return {cart:{...cart},customerId,manual,extraFee,time:Date.
 function hold(){if(!Object.keys(cart).length)return;db.held.unshift(snapshot());resetCart();save()}
 function heldList(){show('Bekleyen sepetler',db.held.map((x,i)=>line(stamp(x.time)+' · '+money(x.t),btn('Geri al','restore('+i+')'))).join('')||'Bekleyen sepet yok.',()=>modal.close());entry.querySelector('.primary').textContent='Kapat'}
 function restore(i){let x=db.held[i];if(Object.keys(cart).length)return alert('Önce açık sepeti bekletin.');if(x.a.some(y=>!product(y.id)))return alert('Bu sepette silinmiş ürün var.');cart=x.cart;manual=x.manual;customerId=x.customerId;extraFee=x.extraFee;db.held.splice(i,1);save()}
-function prices(){bodyArea.innerHTML=box('Fiyat yönetimi','<div class=row>'+btn('Toplu fiyat değiştir','bulk()','primary')+btn('Etiketleri yazdır','labelsPrint()')+'</div><p>3 kg ve üzeri fiyatı, ürün indirimi ve müşteri indirimi sırasıyla uygulanır.</p>'+db.p.map(p=>line('<div class=item>'+photo(p)+esc(p.n)+'</div>','<div class=row>'+money(p.s)+' / '+p.u+(p.rate?' · %'+p.rate+' indirim':'')+(p.special!=null?' · 3 kg+ '+money(p.special):'')+btn('Düzenle','promo('+p.id+')')+btn('Etiket','labelsPrint('+p.id+')')+'</div>')).join(''))}
+function prices(){bodyArea.innerHTML=box('Fiyat yönetimi','<p>Aralık 2026 · Türkiye için tahmini örnek fiyatlar. Sezon dışı ürünler dahil. Satıştan önce yerel fiyatları kontrol edin.</p><div class=row>'+btn('Toplu fiyat değiştir','bulk()','primary')+btn('Etiketleri yazdır','labelsPrint()')+'</div><p>3 kg ve üzeri fiyatı, ürün indirimi ve müşteri indirimi sırasıyla uygulanır.</p>'+db.p.map(p=>line('<div class=item>'+photo(p)+esc(p.n)+'</div>','<div class=row>'+money(p.s)+' / '+p.u+(p.rate?' · %'+p.rate+' indirim':'')+(p.special!=null?' · 3 kg+ '+money(p.special):'')+btn('Düzenle','promo('+p.id+')')+btn('Etiket','labelsPrint('+p.id+')')+'</div>')).join(''))}
 function bulk(){show('Toplu fiyat değiştir',selectBox('cat','Kategori',['Tümü','Meyve','Sebze','Yeşillik','Diğer'])+selectBox('dir','İşlem',['Artır','Azalt'])+input('r','Yüzde','','.01'),f=>{let a=db.p.filter(p=>f.cat==='Tümü'||p.c===f.cat);if(!a.length||!+f.r||f.dir==='Azalt'&&+f.r>=100)return alert('Kategori ve oranı kontrol edin.');if(!confirm(a.length+' ürünün satış fiyatı değiştirilsin mi?'))return;a.forEach(p=>{p.d=false;p.s=cash(p.s*(1+(f.dir==='Artır'?1:-1)*f.r/100));if(p.special>p.s)p.special=null});save()})}
 function promo(id){let p=product(id);show(p.n,input('s','Satış fiyatı',p.s,'.01')+input('rate','Ürün indirimi (%)',p.rate||0,'.01')+(p.u==='kg'?input('sp','3 kg ve üzeri birim fiyatı (0 ile kaldır)',p.special||0,'.01'):''),f=>{if(+f.rate>=100||+f.sp>+f.s)return alert('İndirimi ve özel fiyatı kontrol edin.');Object.assign(p,{s:+f.s,rate:+f.rate,special:+f.sp||null,d:false});save()})}
 function labelsPrint(id){ticket.innerHTML=db.p.filter(p=>id==null||p.id===id).map(p=>'<div style="break-inside:avoid;border:2px dashed;padding:15px;text-align:center;margin-bottom:8px">'+esc(db.shop||'Tezgâh')+'<h2>'+esc(p.n)+'</h2><b style="font-size:22px">'+money(p.s*(1-(p.rate||0)/100))+' / '+p.u+'</b><br>'+(p.special?'3 kg ve üzeri '+money(p.special*(1-(p.rate||0)/100))+' / kg<br>':'')+esc(p.code||'')+'</div>').join('');window.print()}
@@ -230,4 +230,25 @@ Object.assign(p,{q:+f.qty,a:+f.a,s:+f.s,d:false,pending:false})
 log(p,'Stok girişi',p.q);save()})
 }
 extendCatalog()
+
+// Aralık 2026 için tahmini örnek alış ve satış fiyatları.
+// Sadece eski iki varsayılan fiyatı da koruyan katalog kayıtlarını güncelle.
+function updateDecemberPrices(data){
+ if(data.priceDec2026)return
+ const list=[
+ ['Domates',28,40,62,85],['Elma',32,49,45,65],['Salatalık',25,38,61,85],['Muz',55,79,72,99],
+ ['Havuç',18,29,23,35],['Çilek',80,120,237,320],['Brokoli',42,60,55,80],['Maydanoz',6,12,14,20],
+ ['Patates',16,24,24,35],['Üzüm',48,69,85,120],['Karpuz',12,19,30,45],['Limon',30,45,32,49],
+ ['Portakal',24,35,30,45],['Patlıcan',32,49,80,110],['Soğan',14,22,22,35],['Sivri biber',38,55,63,90],
+ ['Armut',38,55,48,70],['Şeftali',42,62,125,175],['Erik',45,65,145,200],['Kiraz',80,115,320,450],
+ ['Kivi',54,79,85,120],['Ananas',65,95,110,155],['Kavun',18,29,40,59],['Nar',35,52,48,69],
+ ['Kabak',24,36,59,85],['Karnabahar',32,47,45,65],['Mantar',68,95,120,165],['Sarımsak',100,145,125,175],
+ ['Marul',14,22,45,60],['Dereotu',6,12,13,20],['Nane',7,13,15,22],['Roka',6,12,14,20]]
+ for(const p of data.p){
+  const row=list.find(([n,a,s])=>n===p.n&&a===p.a&&s===p.s)
+  if(row&&p.d===true&&!p.rate&&!p.special){p.a=row[3];p.s=row[4]}
+ }
+ data.priceDec2026=true
+}
+updateDecemberPrices(db)
 draw()
